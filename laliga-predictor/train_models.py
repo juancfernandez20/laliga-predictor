@@ -4,6 +4,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from sklearn.metrics import accuracy_score, f1_score, log_loss
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.pipeline import Pipeline
@@ -19,6 +20,25 @@ BASE = Path(__file__).resolve().parent
 DATA_DIR = BASE / "data" / "raw"
 MODEL_DIR = BASE / "models"
 MODEL_DIR.mkdir(exist_ok=True)
+
+MODELS_DIR = Path(__file__).resolve().parent / "models"
+metrics_report = {}
+
+for nombre_modelo, modelo in modelos_entrenados.items():
+    y_pred = modelo.predict(X_val)
+    y_proba = modelo.predict_proba(X_val)
+
+    metrics_report[nombre_modelo] = {
+        "accuracy": float(accuracy_score(y_val, y_pred)),
+        "f1_weighted": float(f1_score(y_val, y_pred, average="weighted", zero_division=0)),
+        "f1_macro": float(f1_score(y_val, y_pred, average="macro", zero_division=0)),
+        "log_loss": float(log_loss(y_val, y_proba)),
+    }
+
+(MODELS_DIR / "metrics.json").write_text(
+    json.dumps(metrics_report, indent=2),
+    encoding="utf-8",
+)
 
 
 def obtener_modelos():
