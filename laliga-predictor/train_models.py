@@ -4,7 +4,6 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from sklearn.metrics import accuracy_score, f1_score, log_loss
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.pipeline import Pipeline
