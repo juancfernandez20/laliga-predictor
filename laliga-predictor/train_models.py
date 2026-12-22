@@ -27,7 +27,7 @@ def obtener_modelos():
         "Regresión Logística": Pipeline([
             ("scaler", StandardScaler()),
             ("clf", LogisticRegression(
-                penalty="l2", C=0.0001, solver="saga",
+                C=0.0001, solver="saga",
                 class_weight="balanced", max_iter=2000, random_state=42
             )),
         ]),
