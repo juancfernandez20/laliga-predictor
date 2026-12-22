@@ -7,6 +7,43 @@ import pandas as pd
 
 from prediction import predecir, cargar_recursos, ARCHIVOS, ETIQUETAS
 
+METRICS_PATH = Path(__file__).resolve().parent / "models" / "metrics.json"
+
+st.subheader("Métricas de evaluación por modelo")
+
+if METRICS_PATH.exists():
+    raw_metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    df_metrics = (
+        pd.DataFrame.from_dict(raw_metrics, orient="index")
+        .rename(
+            columns={
+                "accuracy": "Accuracy",
+                "f1_weighted": "F1 (weighted)",
+                "f1_macro": "F1 (macro)",
+                "log_loss": "Log-Loss",
+            }
+        )
+    )
+
+    st.dataframe(
+        df_metrics.style.format({
+            "Accuracy": "{:.4f}",
+            "F1 (weighted)": "{:.4f}",
+            "F1 (macro)": "{:.4f}",
+            "Log-Loss": "{:.4f}",
+        }),
+        use_container_width=True,
+    )
+
+    modelo_sel = st.selectbox("Detalle del modelo", list(raw_metrics.keys()))
+    m = raw_metrics[modelo_sel]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Accuracy", f"{m['accuracy']:.2%}")
+    c2.metric("F1 (weighted)", f"{m['f1_weighted']:.4f}")
+    c3.metric("Log-Loss", f"{m['log_loss']:.4f}")
+else:
+    st.info("Aún no existe `models/metrics.json`. Ejecuta `train_models.py` y sube el archivo a GitHub.")
+
 st.set_page_config(
     page_title="LaLiga Predictor",
     page_icon="⚽",
